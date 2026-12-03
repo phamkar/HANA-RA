@@ -1,0 +1,24 @@
+# HANA Restraint Studio - Python packages (the HANA window itself needs none).
+#
+# This file is the ONLY list of the studio's packages.  HANA's "Analyze
+# Structure & Restraints" button reads it, checks the installed VERSIONS in the
+# Python that will run the studio, and installs only what is missing or too
+# old (python -m pip install -r requirements.txt) - nothing when all is well.
+# By hand:
+#     python3 -m pip install -r HANA_RA/requirements.txt
+#
+# Comments of the form "hana: ...", "import: ..." and "also: ..." are read by
+# startup/dependency_checker.py (pip ignores them):
+#   hana: python ...   the Python versions the studio runs on
+#   import: ...        the module imported to prove the package really works
+#   also: ...          another distribution that provides the same package
+#
+# hana: python >= 3.9
+PySide6-Essentials>=6.5   # import: PySide6.QtWidgets    also: PySide6   (the window)
+numpy>=1.22               # import: numpy
+scipy>=1.8                # import: scipy.optimize, scipy.spatial   (preview + KD-tree)
+
+# PyMOL is NOT installed from here, by design: the studio drives the PyMOL you
+# already have (PyMOL.app, `pymol` on PATH, POKY's copy, a conda/venv PyMOL,
+# or one chosen with HANA_PYMOL) in its own window.  HANA checks for it before
+# opening the studio and links to https://www.pymol.org/ when it is missing.

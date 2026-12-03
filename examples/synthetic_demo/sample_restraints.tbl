@@ -1,0 +1,5 @@
+! Synthetic toy contacts; not from experimental NMR.
+assign (segid A and resid 4 and name CA) (segid B and resid 17 and name CA) 8.5 0.4 0.4
+assign (segid A and resid 8 and name CA) (segid B and resid 13 and name CA) 8.0 0.4 0.6
+assign (segid A and resid 12 and name CA) (segid B and resid 9 and name CA) 8.5 0.4 0.4
+assign (segid A and resid 16 and name CA) (segid B and resid 5 and name CA) 8.0 0.4 0.4

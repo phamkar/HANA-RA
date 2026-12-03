@@ -1,6 +1,10 @@
 <div align="center">
 
+<img src="assets/hana_logo.png" alt="HANA logo" width="110">
+
 # HANA-RA | HANA Restraint Analyzer
+
+*Interactive NMR distance restraint analysis for protein homodimer structures*
 
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-9BC8EF)
 ![GUI: PySide6](https://img.shields.io/badge/GUI-PySide6-9BC8EF)
@@ -9,12 +13,17 @@
 </div>
 
 HANA-RA is a desktop application for examining the NMR distance restraints behind a
-homodimer structure calculated by HANA. It loads the final model
+homodimer structure calculated by [HANA](../README.md). It loads the final model
 and its Xplor-NIH restraint tables, and shows in PyMOL which restraints the
 structure satisfies and which it violates. You can add, edit and disable
 restraints, then export new `.tbl` files for the next HANA calculation.
 
-> In the code and in its window title, HANA-RA is called **HANA Restraint Studio**.
+HANA-RA is **one application with two ways in**. HANA's
+**Analyze Structure & Restraints** button opens it on the current job. It also
+runs **on its own**, without HANA's window, on any HANA results folder. Both use
+the same code. It lives in the `HANA_RA/` folder of the
+[HANA repository](https://github.com/pokynmr/HANA). Older parts of the code and
+some dialogs still call it **Restraint Studio**.
 
 ---
 
@@ -36,14 +45,16 @@ restraints, then export new `.tbl` files for the next HANA calculation.
 
 ## 🧬 Overview
 
-**The problem.** Determining the NMR structure of homodimer proteins is challenging 
-because their increased molecular weight and symmetry often render NOESY-derived 
-interfacial restraints ambiguous. While HANA iteratively proposes and refines 
-these restraints, researchers still need to evaluate which restraints the final 
-structure satisfies, where deviations occur, and how the interface is supported.
+**The problem.** The two chains of a homodimer are chemically identical. An NOE
+between residue 15 and residue 42 looks the same in the spectrum whether both
+protons are in one chain or one is in each, across the interface. Interfacial
+restraints are therefore often ambiguous, and HANA proposes and refines them
+cycle by cycle. After a calculation, researchers need to see which restraints
+the final structure honours, where it departs from them, and how the interface
+is supported.
 
 **What HANA-RA does.** It turns a finished HANA job folder into an interactive
-view of the distance restraints:
+view of that evidence:
 
 - **Finds the data.** It locates the final structure and the restraint tables
   automatically.
@@ -55,7 +66,7 @@ view of the distance restraints:
 - **Lets you change restraints and export them safely**, ready for another
   HANA run.
 
-**Where it fits.** HANA calculates structures, then HANA-RA helps you understand
+**Where it fits.** HANA calculates structures; HANA-RA helps you understand
 and revise the restraints behind them. It reads HANA's outputs and writes files
 HANA can read back in.
 
@@ -76,7 +87,7 @@ All of the following are implemented and covered by the test suite in `tests/`.
 | 💾 | **Export.** Writes new Xplor-NIH `.tbl` files (`noe_modified.tbl`, `_v2`, …) with validation, a self-check, and a JSON/CSV record of every change. Originals are never overwritten. |
 | 📐 | **Approximate geometric sensitivity.** A rigid-body preview and a leave-one-out screen of interchain restraints, clearly labelled as approximate and not structure calculations. |
 | 🔗 | **HANA integration.** The **Analyze Structure & Restraints** button in HANA checks PyMOL and the Python packages, installs missing packages automatically, and opens HANA-RA on the current job. |
-| ▶️ | **Standalone mode.** It also runs without HANA, on any folder containing a PDB and `.tbl` files. |
+| ▶️ | **Standalone mode.** It runs without HANA's window, on any folder containing a PDB and `.tbl` files. It is started with `main.py` or a launch script, checks and installs its own packages first, and checks PyMOL with the same dialog. |
 
 ---
 
@@ -88,20 +99,28 @@ All of the following are implemented and covered by the test suite in `tests/`.
 
 | Requirement | Needed? | Notes |
 |---|---|---|
-| **Python 3.9 or later** | Required | Declared in [`requirements.txt`](requirements.txt). The application has been tested with Python 3.14. |
+| **Python 3.9 or later** | Required | Declared in [`requirements.txt`](requirements.txt). The full application has been tested with Python 3.14; the non-GUI tests also pass on Python 3.9. |
 | **PySide6 ≥ 6.5**, **numpy ≥ 1.22**, **scipy ≥ 1.8** | Required | Listed in [`requirements.txt`](requirements.txt), the only list of HANA-RA's packages. |
 | **PyMOL** (desktop program, version 2.0 or later) | Required for the 3D view | Not a pip package here; see [PyMOL](#pymol) below. Everything except the 3D view works without it. |
 | **HANA** | Optional | Needed only to launch HANA-RA from HANA's button, and to produce new structures from the restraints you export. |
 | **Xplor-NIH** | Not used by HANA-RA | HANA uses Xplor-NIH (or OpenMM) to calculate structures. HANA-RA only reads their results. |
 
-**Operating systems.** HANA-RA has been developed and tested on **macOS**.
-HANA itself runs on macOS and Linux, including NMRBox, and HANA-RA's code includes
-Linux and Windows PyMOL locations.
+**Operating systems.** HANA-RA is written for **Windows 10/11, macOS and
+Linux**, and what has been checked so far is uneven:
+
+| OS | Status |
+|---|---|
+| macOS | Developed and tested here: both launch modes, the launch scripts, PyMOL.app, and all tests |
+| Linux | Expected to work, including NMRBox, where HANA itself runs. Not yet run on Linux; the GitHub Actions workflow covers it once it runs |
+| Windows 10/11 | Platform-specific code is in place (`.bat` launcher, `Scripts\python.exe` venvs, Windows PyMOL locations, no console windows for helper processes). **Not yet run on Windows.** HANA's own structure calculation needs Linux, macOS or WSL |
+
+The workflow `.github/workflows/hana-ra.yml` runs the non-GUI tests on all
+three systems (Python 3.9 and 3.12), and the GUI tests offscreen on Ubuntu.
 
 ### Installation
 
 <details open>
-<summary><b>From HANA (recommended): nothing to install by hand</b></summary>
+<summary><b>From HANA: nothing to install by hand</b></summary>
 
 <br>
 
@@ -125,40 +144,77 @@ installation fails, for example with no internet connection, a dialog offers
 
 </details>
 
+<details open>
+<summary><b>Standalone: get the code, then start a launcher</b></summary>
+
+<br>
+
+```bash
+git clone https://github.com/pokynmr/HANA.git
+cd HANA
+```
+
+Then start HANA-RA with one of these:
+
+| System | Start HANA-RA with |
+|---|---|
+| macOS | double-click `HANA_RA/HANA-RA.command` in Finder, or run `HANA_RA/launch_hana_ra.sh` |
+| Linux | `HANA_RA/launch_hana_ra.sh` |
+| Windows | double-click `HANA_RA\launch_hana_ra.bat`, or run it in a terminal |
+| Any | `python3 HANA_RA/main.py` (`python HANA_RA\main.py` on Windows) |
+
+**The first start installs what is missing.** `main.py` checks
+`requirements.txt` with the standard library only, before anything needs
+PySide6, and reports progress in the terminal:
+
+- **Packages already present:** it starts at once.
+- **An activated venv or conda environment:** the missing packages are
+  installed into it.
+- **A system or global Python:** that Python is not changed. HANA-RA uses, or
+  creates, `~/.hana/studio-venv`, the same environment HANA's button uses,
+  installs there, and restarts itself with it.
+- **An unsafe environment** (externally managed, read-only, no pip, or Python
+  older than 3.9): it explains why and prints the manual commands instead.
+
+Set `HRS_NO_INSTALL=1` to only report what is missing.
+
+**The launch scripts choose the Python** in this order: `HANA_RA_PYTHON`,
+`HANA_STUDIO_PYTHON`, the activated venv, the activated conda environment, then
+`python3` (Windows: the `py` launcher, then `python`). After the first start,
+the messages and any errors stay in the terminal window.
+
+</details>
+
 <details>
-<summary><b>Manual installation (standalone use)</b></summary>
+<summary><b>Installing the packages yourself</b></summary>
 
 <br>
 
 **macOS / Linux**
 
 ```bash
-git clone https://github.com/pokynmr/HANA.git
-cd HANA
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install -r HANA_Restraint_Studio/requirements.txt
-python3 HANA_Restraint_Studio/main.py
+python3 -m pip install -r HANA_RA/requirements.txt
+python3 HANA_RA/main.py
 ```
 
-**Windows** 
+**Windows** (PowerShell)
 
 ```powershell
-git clone https://github.com/pokynmr/HANA.git
-cd HANA
 py -m venv .venv
-.venv\Scripts\activate
-python -m pip install -r HANA_Restraint_Studio\requirements.txt
-python HANA_Restraint_Studio\main.py
+.venv\Scripts\Activate.ps1
+python -m pip install -r HANA_RA\requirements.txt
+python HANA_RA\main.py
 ```
 
-**As an installed package.** Installing HANA from the repository root with
-the `studio` extra also installs HANA-RA and its packages, and adds a
-`hana-restraint-studio` command:
+**As an installed package.** Installing HANA from the repository root with the
+`studio` extra installs HANA-RA and its packages, and adds a `hana-ra` command.
+The older name `hana-restraint-studio` still works.
 
 ```bash
 python3 -m pip install ".[studio]"
-hana-restraint-studio --version
+hana-ra --version
 ```
 
 </details>
@@ -175,7 +231,7 @@ have. HANA-RA searches for PyMOL in this order:
 | Order | Where |
 |---|---|
 | 1 | `HANA_PYMOL`, an environment variable naming the PyMOL program, an `.app` bundle or an install folder |
-| 2 | A PyMOL chosen earlier with **Browse for PyMOL…** in HANA's PyMOL dialog |
+| 2 | A PyMOL chosen earlier with **Browse for PyMOL…** in the PyMOL dialog (HANA's or HANA-RA's; both remember it in `~/.hana/gui_settings.json`) |
 | 3 | `pymol` on your `PATH` |
 | 4 | `PyMOL.app` in `/Applications` or `~/Applications`, or anywhere Spotlight finds it |
 | 5 | Standard Windows and Linux install folders, including NMRBox's `/usr/software` |
@@ -186,8 +242,17 @@ have. HANA-RA searches for PyMOL in this order:
 To use a specific PyMOL:
 
 ```bash
-export HANA_PYMOL=/Applications/PyMOL.app      # or the path to the pymol program
+export HANA_PYMOL=/Applications/PyMOL.app      # macOS/Linux: the app, or the pymol program
 ```
+```powershell
+$env:HANA_PYMOL = "C:\Program Files\PyMOL\PyMOLWin.exe"   # Windows (PowerShell)
+```
+
+In both modes PyMOL is checked before it is used. If no usable PyMOL is found,
+the themed **PyMOL Installation Required** dialog explains why. It offers
+**Download PyMOL** ([pymol.org](https://www.pymol.org/)), **Browse for
+PyMOL…**, **Check Again** and **Cancel**. After **Cancel**, HANA-RA keeps
+working without the 3D view; **Reconnect PyMOL** checks again later.
 
 <details>
 <summary><b>Check that HANA-RA can use your PyMOL</b></summary>
@@ -198,7 +263,7 @@ From the repository root, run the same check HANA's button runs. It starts
 PyMOL briefly with no window, and reports PyMOL's version and Python:
 
 ```bash
-python3 -c "import sys; sys.path.insert(0, 'HANA_Restraint_Studio/startup'); \
+python3 -c "import sys; sys.path.insert(0, 'HANA_RA/startup'); \
 import pymol_detector as p; r = p.detect(); print(r['status'], r['where'], r['version'])"
 ```
 
@@ -215,41 +280,84 @@ every location checked.
 
 ## 🔬 Usage
 
-### A. Launching from HANA
+### A. Launching from HANA (integrated mode)
 
 1. Open HANA and set **Job Folder** to a job that has results. The button is
    enabled once the first cycle has finished.
 2. Click **Analyze Structure & Restraints**, next to *Results* and *PyMOL*.
 3. HANA checks PyMOL and the Python packages (see [Installation](#installation)).
-4. HANA-RA opens on the job folder. It loads
-   `HANA_Best_Results/HANA_Final_Model.pdb` and selects the restraint tables,
-   then PyMOL opens with the structure.
+4. HANA-RA opens on that job. HANA passes it:
+   - the job folder (`--dir`)
+   - the final model `HANA_Best_Results/HANA_Final_Model.pdb`, when it exists
+     (`--structure`)
+   - the PyMOL it has just checked, so PyMOL is not searched for a second time
 
-HANA-RA runs as a separate program. Closing it never closes HANA or stops a
-running calculation, and you can reopen it at any time.
+   HANA-RA then detects and selects the restraint tables itself, and PyMOL
+   opens with the structure.
 
-### B. Standalone operation
+HANA-RA runs as a separate program in its own process, so it never shares
+HANA's window or event loop. Closing it never closes HANA or stops a running
+calculation. While HANA is preparing it, the button is disabled, so it is not
+started twice; once it is open, you can reopen it at any time.
+
+### B. Standalone mode
+
+Start it with a launch script or `main.py` (see [Installation](#installation)).
+HANA's window is never opened or imported.
 
 ```bash
-python3 HANA_Restraint_Studio/main.py                       # then: Select HANA Directory…
-python3 HANA_Restraint_Studio/main.py --dir ~/HANA/2GJH     # open a job folder directly
-python3 -m HANA_Restraint_Studio --dir ~/HANA/2GJH          # same, as a module (from the repository root)
+python3 HANA_RA/main.py                       # then: Browse… for a HANA directory
+python3 HANA_RA/main.py --dir ~/HANA/2GJH     # open a job folder directly
+python3 -m HANA_RA --dir ~/HANA/2GJH          # same, as a module (from the repository root)
+HANA_RA/launch_hana_ra.sh --dir ~/HANA/2GJH   # launch scripts take the same options
 ```
+
+1. **Browse…** (next to *Directory*) opens your system's folder chooser. You can pick
+   a HANA job folder, its `HANA_Best_Results`, or any folder with a PDB and
+   `.tbl` files. Paths with spaces and non-ASCII characters are fine.
+2. HANA-RA scans the folder (without changing anything in it), lists the
+   structures and the restraint tables with their detected types, and loads
+   the final model with the tables ticked in *Directory & restraint files*.
+3. Open *Directory & restraint files* (folded once a job is loaded), tick other
+   tables and press **Load Selected Files**, or pick another model
+   in *Structure* (**Other PDB…** for any file).
 
 | Option | Effect |
 |---|---|
 | `--dir DIR` | A HANA job folder, its `HANA_Best_Results`, or any folder with a PDB and `.tbl` files |
+| `--structure PDB` | The model to analyse, instead of the one detected |
+| `--tables TBL [TBL …]` | The restraint tables to load, instead of the detected selection |
 | `--no-pymol` | Do not open PyMOL automatically; use **Open PyMOL** later |
-| `--version` | Print the version |
-
-Started on its own, HANA-RA runs the same `requirements.txt` check. If
-anything is missing, it lists exactly what and prints the command to install it.
+| `--version` | Print the version (needs no packages) |
 
 **Choosing the structure.** If `HANA_Final_Model.pdb` exists, it is loaded,
 because HANA designates it as the final model. Otherwise you choose from the
 candidates in HANA's order of preference: ranked models, then the ensemble,
 the production cycle and input files. Energies are never used to choose.
-**Other PDB…** loads any other file.
+**Default tables:** the NOE table and the production cycle's interface table.
+A folder without either starts with its other distance tables.
+
+### The window
+
+The window opens at about 1100 × 750, or smaller when the screen has less
+room. It can be resized down to roughly 640 × 400, and every panel stays
+reachable through scrolling and the tabs.
+
+| Area | What is there |
+|---|---|
+| **Header** | Directory (**Browse…**, **Scan**) and the structure being analysed (**Other PDB…**). |
+| *Directory & restraint files* | Collapsible. The model's full path and the detected tables, with their type and origin; tick tables and **Load Selected Files**. It folds itself once a job is loaded, and its title then summarises what is loaded. |
+| **Structure Overview** tab | The loaded structure (chains, residues, hydrogens, tables) and the PyMOL controls (**Open**, **Refresh**, **Reset View**, which lines to draw), beside the message log. |
+| **Restraint Explorer** tab | The restraint table with search and filters, the *Selected Restraint* details panel, and **Add**, **Edit**, **Disable**, **Restore**, **Undo**, **Redo**, **Reset All**. |
+| **Interface Analysis** tab | Statistics, **View Violations**, **Interfacial Only**, the rigid-body preview and the before/after comparison. Collapsible *Analysis settings* and *Sensitivity analysis (approximate)*. |
+| **Export & Results** tab | Every restraint you changed, **Export Modified Restraints…**, and the folder, format and last export. |
+| **Footer** | Always visible: the restraint and change counts, **Refresh PyMOL** and **Export Modified Restraints…**. |
+
+Panel dividers can be dragged. The divider positions, the last tab, the
+table's columns and the window size are remembered in
+`~/.hana/hana_ra_layout.ini`; delete that file to return to the defaults.
+Switching tabs never reloads anything, and the selected restraint and your
+edits are the same on every tab.
 
 ### C. File formats
 
@@ -290,13 +398,13 @@ same way. See [Scientific considerations](#scientific-considerations).
 
 | To… | Do this |
 |---|---|
-| **View restraints** | The **Restraint Editor** table lists every record of the loaded tables, with ID, source file, both atoms, target, bounds, measured distance, violation, status, chains and notes. Search, filter by file or status, or tick **Interfacial only** / **Modified only**. |
-| **Show one in PyMOL** | Select a row. PyMOL draws it in **yellow**, highlights its residues and atoms, and labels the measured distance, the allowed interval and the status. **Selected Restraint** shows the full Xplor-NIH text and per-chain distances. |
-| **Find violations** | **View Violations** sorts violated restraints, largest first. A restraint is *violated* when its violation exceeds the threshold: 0.5 Å by default, as in HANA's final report, and adjustable. |
+| **View restraints** | The **Restraint Explorer** tab lists every record of the loaded tables. It shows ID, residues/atoms, target, measured distance, violation and status by default. Right-click the header to show the source file, separate chain/residue/atom columns, bounds, chains and notes. Search, filter by file or status, or tick **Interfacial only** / **Modified only**. |
+| **Show one in PyMOL** | Select a row. PyMOL draws it in **yellow**, highlights its residues and atoms, and labels the measured distance, the allowed interval and the status. The **Selected Restraint** panel beside the table shows the full Xplor-NIH text and per-chain distances. |
+| **Find violations** | **View Violations** (Interface Analysis tab) opens the Restraint Explorer and sorts violated restraints, largest first. A restraint is *violated* when its violation exceeds the threshold: 0.5 Å by default, as in HANA's final report, and adjustable. |
 | **Change distances** | **Edit**, or double-click a row. Changing *d*, *d*⁻, *d*⁺ replaces only those numbers, so every `or` alternative is kept as written. |
 | **Change atoms** | **Edit** → fields for a simple restraint, or the **Xplor-NIH text** tab for any restraint. The text is parsed and validated before it is accepted. |
 | **Add** | **Add**. You choose which table the new restraint belongs to; categories are never merged without your choice. |
-| **Disable / restore** | **Remove / Disable** and **Restore**. Disabled restraints stay in the table, shown in grey. |
+| **Disable / restore** | **Disable** and **Restore**. Disabled restraints stay in the table, shown in grey. |
 | **Undo** | **Undo** / **Redo** (⌘Z / ⇧⌘Z), or **Reset All**. |
 
 **PyMOL colours.** Display options: *all compatible*, *interfacial only*,
@@ -311,7 +419,7 @@ configurable number of lines (250 by default), most violated first.
 | 🟨 yellow | selected |
 | 🟦 cyan | newly added |
 
-**Analysis settings,** in the Analysis panel:
+**Analysis settings,** under *Analysis settings* on the Interface Analysis tab:
 
 - violation threshold
 - how segid-less restraints are applied
@@ -384,7 +492,7 @@ export dialog says so.
 |---|---|
 | **1. Load** | Click **Analyze Structure & Restraints** in HANA for job `~/HANA/2GJH`. HANA-RA loads `HANA_Best_Results/HANA_Final_Model.pdb` with `HANA_Best_Results/Initial_Files/noe.tbl` and the production cycle's interface table. |
 | **2. Visualize** | PyMOL shows the dimer, chain A in pastel blue and chain B in coral, with the interface restraints drawn. |
-| **3. Examine** | Tick **Interfacial only**. The Analysis panel shows active, satisfied and violated counts and how many interface residues the restraints cover. |
+| **3. Examine** | Open **Interface Analysis** and press **Interfacial Only**. The tab shows active, satisfied and violated counts and how many interface residues the restraints cover. |
 | **4. Identify** | **View Violations**. Select the worst one: PyMOL highlights its atoms and labels, for example, `… 7.20 A [1.80-6.00] VIOLATED by 1.20 A`. |
 | **5. Modify** | Decide from your data: edit its bounds, disable it, or add a restraint you trust. The table, statistics and PyMOL lines update immediately. |
 | **6. Export** | **Export Modified Restraints…** → `noe_modified.tbl`, plus the JSON/CSV record of what changed. |
@@ -394,14 +502,21 @@ export dialog says so.
 
 ## Repository structure
 
-HANA-RA is the `HANA_Restraint_Studio/` folder of the HANA repository:
+All of HANA-RA is in the `HANA_RA/` folder of the HANA repository. Both launch
+modes run the same `main.py`, window and analysis code; there is no second copy.
 
 ```text
 HANA/                                   the HANA repository
-├── HANA_GUI/                           HANA's main window ("Analyze Structure & Restraints" lives here)
-└── HANA_Restraint_Studio/              HANA-RA
-    ├── main.py                         entry point (standalone and from HANA); __main__.py for python -m
+├── HANA_GUI/                           HANA's main window ("Analyze Structure & Restraints")
+├── .github/workflows/hana-ra.yml       tests on Windows, macOS and Ubuntu
+└── HANA_RA/                            HANA-RA
+    ├── main.py                         the entry point for both modes (stdlib until the bootstrap is done)
+    ├── __main__.py                     python -m HANA_RA
+    ├── launch_hana_ra.sh               launcher, macOS / Linux
+    ├── HANA-RA.command                 launcher, macOS Finder double-click
+    ├── launch_hana_ra.bat              launcher, Windows
     ├── requirements.txt                the only list of HANA-RA's Python packages
+    ├── assets/                         logo and icon
     ├── core/                           scientific core, no GUI code
     │   ├── restraint_parser.py         Xplor-NIH .tbl files → records, losslessly
     │   ├── xplor_selection.py          atom-selection language, wildcards, naming aliases
@@ -412,17 +527,24 @@ HANA/                                   the HANA repository
     │   ├── sensitivity_analysis.py     rigid-body preview, leave-one-out screen (approximate)
     │   ├── restraint_exporter.py       validation, export, change record, new job folder
     │   └── session.py                  ties the above together
-    ├── gui/                            PySide6 window, restraint table, dialogs, theme
+    ├── gui/                            PySide6
+    │   ├── app.py                      creates the application and window (both modes)
+    │   ├── main_window.py              the window; restraint table, editor and export dialogs beside it
+    │   ├── layout.py                   collapsible sections, scroll areas, fitting to the screen
+    │   ├── pymol_dialog.py             "PyMOL Installation Required" (standalone)
+    │   └── theme.py                    HANA's palette, without importing HANA
     ├── visualization/
     │   ├── pymol_controller.py         starts and drives PyMOL
     │   └── pymol_server.py             runs inside PyMOL; token-protected local link
-    ├── startup/                        checks before launch (standard library only)
+    ├── startup/                        before the GUI (standard library only)
+    │   ├── bootstrap.py                standalone: check, install where safe, restart
     │   ├── dependency_checker.py       requirements.txt versions in the target Python
     │   ├── dependency_installer.py     pip install -r, progress, logs, failure causes
-    │   └── pymol_detector.py           finds and test-starts a usable PyMOL
-    ├── integration/hana_launcher.py    what HANA's button calls
+    │   ├── pymol_detector.py           finds and test-starts a usable PyMOL (all OSes)
+    │   └── platform_support.py         Windows / macOS / Linux differences, shared settings
+    ├── integration/hana_launcher.py    what HANA's button calls; also the environment rules
     ├── examples/synthetic_demo/        a small synthetic structure and table (not real data)
-    └── tests/                          unit, GUI, live-PyMOL and HANA-integration tests
+    └── tests/                          unit, GUI, launch-mode, live-PyMOL and HANA-integration tests
 ```
 
 <details>
@@ -431,11 +553,18 @@ HANA/                                   the HANA repository
 <br>
 
 ```bash
-cd HANA_Restraint_Studio/tests
-python3 -m unittest test_restraint_parser test_file_detector test_analysis test_restraint_exporter test_startup
-python3 -m unittest test_gui test_startup_gui test_hana_integration   # need PySide6; run offscreen
+cd HANA_RA/tests
+python3 -m unittest test_restraint_parser test_file_detector test_analysis test_restraint_exporter test_startup test_standalone
+python3 -m unittest test_gui test_startup_gui test_hana_integration test_layout   # need PySide6; run offscreen
+python3 make_screenshots.py /tmp/hana_ra_shots                         # every tab at 1920x1080 ... 1024x768
 python3 -m unittest test_pymol_live                                   # needs PyMOL; skipped without it
 ```
+
+`test_standalone` starts HANA-RA for real in both modes, closes it once the job
+is loaded, and checks that standalone mode never imports HANA's window. It also
+covers paths with spaces and non-ASCII characters, the bootstrap, the
+environment rules and the standalone PyMOL dialog. These launch tests need
+PySide6 and skip themselves without it.
 
 The tests build a **synthetic** HANA job folder (`tests/fixtures.py`). It uses
 HANA's real folder layout and table formats and the example `noe.tbl` from
@@ -504,7 +633,7 @@ Physically meaningful new structures require another HANA calculation
 
 <br>
 
-HANA's dialog names the case:
+The dialog (HANA's or HANA-RA's) names the case:
 
 - **Not installed:** install PyMOL from the [PyMOL website](https://www.pymol.org/).
 - **Not located:** there are signs of PyMOL, such as a `HANA_PYMOL` value or
@@ -516,8 +645,9 @@ HANA's dialog names the case:
 - **Failed to start:** open PyMOL on its own to see its error; reinstalling
   usually fixes it.
 
-After fixing it, press **Check Again**. Standalone, set `HANA_PYMOL` (see
-[PyMOL](#pymol)), or work without the 3D view (`--no-pymol`).
+After fixing it, press **Check Again**, or set `HANA_PYMOL` (see
+[PyMOL](#pymol)). You can also work without the 3D view: press **Cancel**, or
+start with `--no-pymol`.
 
 </details>
 
@@ -531,9 +661,49 @@ After fixing it, press **Check Again**. Standalone, set `HANA_PYMOL` (see
   internet connection, a full disk, or an externally managed (system) Python
   named in `HANA_STUDIO_PYTHON`. Fix the cause and press **Retry
   Installation**.
-- **Standalone:** HANA-RA prints what is missing. Install it with
-  `python3 -m pip install -r HANA_Restraint_Studio/requirements.txt`.
-- **HANA-RA's own messages** after launch go to `~/.hana/restraint_studio.log`.
+- **Standalone:** the terminal shows what is missing, what is being
+  installed and where, and why an installation failed. If it explains that
+  the environment cannot be changed, use the commands it prints, or activate
+  a venv of your own and start again.
+- **HANA-RA's own messages:** when opened from HANA they go to
+  `~/.hana/restraint_studio.log`; standalone, they appear in the terminal.
+
+</details>
+
+<details>
+<summary><b>The wrong Python is used</b></summary>
+
+<br>
+
+- **Choose one explicitly.** Set `HANA_RA_PYTHON` (launch scripts only) or
+  `HANA_STUDIO_PYTHON` (launch scripts, HANA's button, and the bootstrap) to
+  that interpreter.
+- **Use an environment of your own.** Activate your venv or conda environment
+  before starting. HANA-RA installs into an activated environment, never into
+  a system Python. Its own fallback environment is `~/.hana/studio-venv`; delete
+  that folder to have it rebuilt.
+- **What HANA's button last used** is recorded in `~/.hana/studio_state.json`.
+
+</details>
+
+<details>
+<summary><b>Starting HANA-RA on Windows, macOS or Linux</b></summary>
+
+<br>
+
+- **macOS:** the first time you double-click `HANA-RA.command`, macOS may refuse
+  to open it. Use right-click → **Open** once. If it says "permission denied",
+  run `chmod +x HANA_RA/HANA-RA.command HANA_RA/launch_hana_ra.sh`.
+- **Linux:** if Qt reports *could not load the Qt platform plugin "xcb"*,
+  install the system libraries Qt needs. On Debian/Ubuntu:
+  `sudo apt install libxcb-cursor0 libxkbcommon-x11-0 libegl1`. On a remote
+  machine, use the NMRBox desktop, VNC or `ssh -X`.
+- **Windows:** if `python` opens the Microsoft Store, install Python from
+  [python.org](https://www.python.org/downloads/) (tick *Add to PATH*). The
+  launcher prefers the `py` launcher. PyMOL is usually
+  `C:\Program Files\PyMOL\PyMOLWin.exe`; set `HANA_PYMOL` if it is elsewhere.
+- **Startup errors** stay visible: the launch scripts keep their window open
+  when HANA-RA exits with an error.
 
 </details>
 
@@ -566,8 +736,41 @@ After fixing it, press **Check Again**. Standalone, set `HANA_PYMOL` (see
 - **No structure is found** when the folder has no PDB file. Choose the job
   folder itself or its `HANA_Best_Results`, or pick a file with
   **Other PDB…**.
+- **No restraint table is ticked, or the wrong one.** Detection reads file
+  contents, not names. If a table is not recognised, set its **Type** in
+  *Restraint Files*, tick it and press **Load Selected Files**, or start with
+  `--tables`.
 - **A one-chain structure** loads, but interchain analysis and the rigid-body
   preview need a dimer.
 
+</details>
 
+---
 
+## Contributing
+
+Bug reports and suggestions are welcome through the
+[HANA issue tracker](https://github.com/pokynmr/HANA/issues), or by email to the
+[POKY user group](https://sites.google.com/view/pokynmr/user-group). Please
+include `~/.hana/restraint_studio.log` and, for installation problems, the log
+from `~/.hana/logs/`. Code contributions should keep `core/` free of GUI code
+and come with tests in `tests/`.
+
+## License
+
+HANA-RA is part of HANA and is distributed under the repository's
+[MIT License](../LICENSE).
+
+## Acknowledgments
+
+- **[HANA](../README.md)**, the homodimer structure determination pipeline
+  HANA-RA serves, and **[POKY](https://poky.clas.ucdenver.edu)**, whose
+  PONDEROSA outputs HANA builds on.
+- **[PyMOL](https://www.pymol.org/)** for molecular visualization.
+- **[Xplor-NIH](https://nmr.cit.nih.gov/xplor-nih/)**, whose restraint format
+  and conventions HANA-RA follows.
+- **[Qt for Python (PySide6)](https://doc.qt.io/qtforpython-6/)**,
+  **[NumPy](https://numpy.org)** and **[SciPy](https://scipy.org)**.
+
+Citation information for HANA and HANA-RA has not been published in this
+repository yet. Until it is, please cite HANA as directed by its authors.
