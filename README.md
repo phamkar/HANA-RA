@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="../HANA_GUI/Scripts/hana_logo.png" alt="HANA logo" width="110">
-
 # HANA-RA | HANA Restraint Analyzer
 
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-9BC8EF)
