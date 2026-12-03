@@ -9,7 +9,7 @@
 </div>
 
 HANA-RA is a desktop application for examining the NMR distance restraints behind a
-homodimer structure calculated by [HANA](../README.md). It loads the final model
+homodimer structure calculated by HANA. It loads the final model
 and its Xplor-NIH restraint tables, and shows in PyMOL which restraints the
 structure satisfies and which it violates. You can add, edit and disable
 restraints, then export new `.tbl` files for the next HANA calculation.
