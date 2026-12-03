@@ -15,8 +15,6 @@ structure satisfies and which it violates. You can add, edit and disable
 restraints, then export new `.tbl` files for the next HANA calculation.
 
 > In the code and in its window title, HANA-RA is called **HANA Restraint Studio**.
-> It lives in the `HANA_Restraint_Studio/` folder of the
-> [HANA repository](https://github.com/pokynmr/HANA).
 
 ---
 
@@ -38,16 +36,14 @@ restraints, then export new `.tbl` files for the next HANA calculation.
 
 ## 🧬 Overview
 
-**The problem.** The two chains of a homodimer are chemically identical. An NOE
-between residue 15 and residue 42 looks the same in the spectrum whether both
-protons are in one chain or one is in each, across the interface. Interfacial
-restraints are therefore often ambiguous, and HANA proposes and refines them
-cycle by cycle. After a calculation, researchers need to see which restraints
-the final structure honours, where it departs from them, and how the interface
-is supported.
+**The problem.** Determining the NMR structure of homodimer proteins is challenging 
+because their increased molecular weight and symmetry often render NOESY-derived 
+interfacial restraints ambiguous. While HANA iteratively proposes and refines 
+these restraints, researchers still need to evaluate which restraints the final 
+structure satisfies, where deviations occur, and how the interface is supported.
 
 **What HANA-RA does.** It turns a finished HANA job folder into an interactive
-view of that evidence:
+view of the distance restraints:
 
 - **Finds the data.** It locates the final structure and the restraint tables
   automatically.
@@ -59,7 +55,7 @@ view of that evidence:
 - **Lets you change restraints and export them safely**, ready for another
   HANA run.
 
-**Where it fits.** HANA calculates structures; HANA-RA helps you understand
+**Where it fits.** HANA calculates structures, then HANA-RA helps you understand
 and revise the restraints behind them. It reads HANA's outputs and writes files
 HANA can read back in.
 
@@ -100,7 +96,7 @@ All of the following are implemented and covered by the test suite in `tests/`.
 
 **Operating systems.** HANA-RA has been developed and tested on **macOS**.
 HANA itself runs on macOS and Linux, including NMRBox, and HANA-RA's code includes
-Linux and Windows PyMOL locations, but neither platform has been tested yet.
+Linux and Windows PyMOL locations.
 
 ### Installation
 
@@ -145,7 +141,7 @@ python3 -m pip install -r HANA_Restraint_Studio/requirements.txt
 python3 HANA_Restraint_Studio/main.py
 ```
 
-**Windows** (not yet tested)
+**Windows** 
 
 ```powershell
 git clone https://github.com/pokynmr/HANA.git
@@ -573,34 +569,5 @@ After fixing it, press **Check Again**. Standalone, set `HANA_PYMOL` (see
 - **A one-chain structure** loads, but interchain analysis and the rigid-body
   preview need a dimer.
 
-</details>
 
----
 
-## Contributing
-
-Bug reports and suggestions are welcome through the
-[HANA issue tracker](https://github.com/pokynmr/HANA/issues), or by email to the
-[POKY user group](https://sites.google.com/view/pokynmr/user-group). Please
-include `~/.hana/restraint_studio.log` and, for installation problems, the log
-from `~/.hana/logs/`. Code contributions should keep `core/` free of GUI code
-and come with tests in `tests/`.
-
-## License
-
-HANA-RA is part of HANA and is distributed under the repository's
-[MIT License](../LICENSE).
-
-## Acknowledgments
-
-- **[HANA](../README.md)**, the homodimer structure determination pipeline
-  HANA-RA serves, and **[POKY](https://poky.clas.ucdenver.edu)**, whose
-  PONDEROSA outputs HANA builds on.
-- **[PyMOL](https://www.pymol.org/)** for molecular visualization.
-- **[Xplor-NIH](https://nmr.cit.nih.gov/xplor-nih/)**, whose restraint format
-  and conventions HANA-RA follows.
-- **[Qt for Python (PySide6)](https://doc.qt.io/qtforpython-6/)**,
-  **[NumPy](https://numpy.org)** and **[SciPy](https://scipy.org)**.
-
-Citation information for HANA and HANA-RA has not been published in this
-repository yet. Until it is, please cite HANA as directed by its authors.
