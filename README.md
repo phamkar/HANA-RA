@@ -4,8 +4,6 @@
 
 # HANA-RA | HANA Restraint Analyzer
 
-*Interactive NMR distance restraint analysis for protein homodimer structures*
-
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-9BC8EF)
 ![GUI: PySide6](https://img.shields.io/badge/GUI-PySide6-9BC8EF)
 ![License: MIT](https://img.shields.io/badge/license-MIT-9BC8EF)
